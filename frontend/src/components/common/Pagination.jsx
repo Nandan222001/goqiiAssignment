@@ -7,8 +7,8 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <nav>
-      <ul className="pagination justify-content-center">
+    <>
+      <ul className="pagination justify-content-end">
         <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
           <button className="page-link" onClick={() => onPageChange(currentPage - 1)}>
             Previous
@@ -27,7 +27,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
           </button>
         </li>
       </ul>
-    </nav>
+    </>
   );
 }
 

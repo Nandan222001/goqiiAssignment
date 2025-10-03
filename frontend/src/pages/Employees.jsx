@@ -1,10 +1,12 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import {
   fetchEmployees,
   addEmployee,
   setSearch,
   setCurrentPage,
+  setSort,
+  setRoleFilter,
 } from "../context/employeeSlice";
 import Table from "../components/common/Table";
 import Pagination from "../components/common/Pagination";
@@ -12,19 +14,19 @@ import Button from "../components/common/Button";
 import Modal from "../components/common/Modal";
 import Layout from "../layout/Layout";
 import FilterSearch from "../components/common/FilterSearch";
+import RoleFilter from "../components/common/RoleFilter";
 
 const Employees = () => {
   const dispatch = useDispatch();
-  const { list, total, loading, error, currentPage, perPage, search } =
+  const { list, total, loading, error, currentPage, perPage, search, sortBy, sortOrder, roleFilter} =
     useSelector((state) => state.employee);
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", role: "" });
 
-  // Fetch employees whenever page or search changes
   useEffect(() => {
-    dispatch(fetchEmployees({ page: currentPage, perPage, search }));
-  }, [dispatch, currentPage, perPage, search]);
+    dispatch(fetchEmployees({ page: currentPage, perPage, search, sortBy, sortOrder, roleFilter }));
+  }, [dispatch, currentPage, perPage, search, sortBy, sortOrder, roleFilter]);
 
   const columns = [
     { header: "ID", accessor: "id" },
@@ -42,17 +44,27 @@ const Employees = () => {
     await dispatch(addEmployee(form));
     setForm({ name: "", email: "", role: "" });
     setShowModal(false);
-    dispatch(fetchEmployees({ page: currentPage, perPage, search }));
+    dispatch(fetchEmployees({ page: currentPage, perPage, search, sortBy, sortOrder, roleFilter }));
   };
 
   const handleSearchChange = (val) => {
     dispatch(setSearch(val));
-    dispatch(setCurrentPage(1)); // reset page on search
+    dispatch(setCurrentPage(1)); 
   };
 
   const handlePageChange = (page) => {
     dispatch(setCurrentPage(page));
   };
+
+  const handleSort = (key) => {
+    const order = sortBy === key && sortOrder ==="asc" ? "desc" : "asc";
+    dispatch(setSort({key,order}));
+  };
+
+  const handleRoleFilter = (e) => {
+    dispatch(setRoleFilter(e.target.value));
+    dispatch(setCurrentPage(1));
+  }
 
   return (
     <Layout>
@@ -61,70 +73,49 @@ const Employees = () => {
         <Button onClick={() => setShowModal(true)}>+ Add Employee</Button>
       </div>
 
-      <div className="mb-3 d-flex justify-content-end">
+      <div className="d-flex justify-content-end mb-3">
         <FilterSearch value={search} onChange={handleSearchChange} />
+        <div className="mb-3 d-flex justify-content-end ">
+          <RoleFilter value={roleFilter} onChange={handleRoleFilter} />
+        </div>
       </div>
-
+      
       {loading ? (
         <div className="text-center mt-5">Loading...</div>
       ) : error ? (
         <div className="alert alert-danger mt-5">{error}</div>
       ) : (
         <>
-          <Table columns={columns} data={list} />
-          <Pagination
-            currentPage={currentPage}
-            totalPages={Math.ceil(total / perPage)}
-            onPageChange={handlePageChange}
+          <Table
+            columns={columns}
+            data={list}
+            onSort={handleSort}
+            sortBy={sortBy}
+            sortOrder={sortOrder}
           />
+          <Pagination currentPage={currentPage} totalPages={Math.ceil(total / perPage)} onPageChange={handlePageChange} />
         </>
       )}
 
-      <Modal
-        title="Add Employee"
-        isOpen={showModal}
-        onClose={() => setShowModal(false)}
-      >
+      <Modal title="Add Employee" isOpen={showModal} onClose={() => setShowModal(false)}>
         <form onSubmit={handleSubmit}>
           <div className="mb-3">
             <label className="form-label">Name</label>
-            <input
-              type="text"
-              name="name"
-              className="form-control"
-              value={form.name}
-              onChange={handleChange}
-              placeholder="Enter name"
-              required
-            />
+            <input type="text" name="name" className="form-control" value={form.name} onChange={handleChange} required />
           </div>
           <div className="mb-3">
             <label className="form-label">Email</label>
-            <input
-              type="email"
-              name="email"
-              className="form-control"
-              value={form.email}
-              onChange={handleChange}
-              placeholder="Enter email"
-              required
-            />
+            <input type="email" name="email" className="form-control" value={form.email} onChange={handleChange} required />
           </div>
           <div className="mb-3">
             <label className="form-label">Role</label>
-            <input
-              type="text"
-              name="role"
-              className="form-control"
-              value={form.role}
-              onChange={handleChange}
-              placeholder="Enter role"
-              required
+            <RoleFilter
+              value={form.role}               // bind to form state
+              onChange={(e) => setForm({ ...form, role: e.target.value })}  // update state
             />
           </div>
-          <Button type="submit" disabled={loading}>
-            {loading ? "Saving..." : "Save"}
-          </Button>
+
+          <Button className = "btn btn-primary  w-100" type="submit" disabled={loading}>{loading ? "Saving..." : "Save"}</Button>
         </form>
       </Modal>
     </Layout>

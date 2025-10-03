@@ -13,18 +13,35 @@ $user = requireAuth();
 $employeeController = new EmployeeController();
 
 if ($_SERVER['REQUEST_METHOD'] === 'GET') {
-    $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
-    $perPage = isset($_GET['perPage']) ? intval($_GET['perPage']) : 10;
-    $search = isset($_GET['search']) ? (string) $_GET['search'] : '';
+    
+    $action = $_REQUEST['action'];
+    if($action === "getEmployees") {
+        $page = isset($_GET['page']) ? intval($_GET['page']) : 1;
+        $perPage = isset($_GET['perPage']) ? intval($_GET['perPage']) : 10;
+        $search = isset($_GET['search']) ? (string) $_GET['search'] : '';
+        $sortBy = isset($_GET['sortBy']) ? (string) $_GET['sortBy'] : '';
+        $sortOrder = isset($_GET['sortOrder']) ? (string) $_GET['sortOrder'] : '';
+        $role = isset($_GET['roleFilter']) ? (string) $_GET['roleFilter'] : '';
 
-    $response = $employeeController->getAll($page, $perPage,$search);
-    echo json_encode($response);
-    exit();
+        $response = $employeeController->getAll($page, $perPage,$search,$sortBy,$sortOrder,$role);
+        echo json_encode($response);
+        exit();
+    }
 }
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $data = json_decode(file_get_contents("php://input"), true);
-    $response = $employeeController->create($data);
-    echo json_encode($response);
-    exit();
+
+    $action = $_REQUEST['action'];
+    if($action === "createEmployee") {
+        $data = json_decode(file_get_contents("php://input"), true);
+        $response = $employeeController->createEmployee($data);
+        echo json_encode($response);
+        exit;
+    }
+
+    if($action === "updateEmployee") {
+        $response = $employeeController->createEmployee($data);
+        echo json_encode($response);
+        exit;
+    }
 }

@@ -11,7 +11,9 @@ function Sidebar({ isOpen, toggleSidebar }) {
     { to: "/settings", label: "⚙️ Settings" },
     { to: "/profile", label: "👥 Profile" },
     { to: "/help", label: "❓ Help" },
+    { to: "/logout", label: "🚪 Logout" }, 
   ];
+
 
   return (
     <>

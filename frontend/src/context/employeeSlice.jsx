@@ -4,9 +4,9 @@ import { getEmployees as fetchEmployeesAPI, createEmployee as createEmployeeAPI 
 // Async thunk to fetch employees
 export const fetchEmployees = createAsyncThunk(
   "employee/fetchEmployees",
-  async ({ page, perPage, search }, { rejectWithValue }) => {
+  async ({ page, perPage, search, sortBy, sortOrder, roleFilter}, { rejectWithValue }) => {
     try {
-      const res = await fetchEmployeesAPI({ page, perPage, search });
+      const res = await fetchEmployeesAPI({ page, perPage, search, sortBy, sortOrder, roleFilter});
       if (!res.success) throw new Error(res.message);
       return res;
     } catch (err) {
@@ -37,8 +37,11 @@ const employeeSlice = createSlice({
     loading: false,
     error: null,
     currentPage: 1,
-    perPage: 10,
+    perPage: 5,
     search: "",
+    sortBy : "",
+    sortOrder : "",
+    roleFilter : "",
   },
   reducers: {
     setSearch: (state, action) => {
@@ -46,6 +49,13 @@ const employeeSlice = createSlice({
     },
     setCurrentPage: (state, action) => {
       state.currentPage = action.payload;
+    },
+    setSort : (state,action) => {
+      state.sortBy = action.payload.key,
+      state.sortOrder  = action.payload.order;
+    },
+    setRoleFilter : (state,action) => {
+      state.roleFilter = action.payload;
     },
   },
   extraReducers: (builder) => {
@@ -79,5 +89,5 @@ const employeeSlice = createSlice({
   },
 });
 
-export const { setSearch, setCurrentPage } = employeeSlice.actions;
+export const { setSearch, setCurrentPage, setSort, setRoleFilter} = employeeSlice.actions;
 export default employeeSlice.reducer;

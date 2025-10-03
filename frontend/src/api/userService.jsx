@@ -1,15 +1,9 @@
 import api from "./axios";
 
+
 export const getProfile = async () => {
   try {
-    const token = localStorage.getItem("token");
-    if (!token) return { success: false, message: "No token found" };
-
-    const res = await api.get("user.php?action=profile", {
-      headers: {
-        Authorization: `Bearer ${token}`,
-      },
-    });
+    const res = await api.get("user.php?action=profile");
     return res.data;
   } catch (error) {
     console.error(error);

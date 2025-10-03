@@ -1,14 +1,13 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { login as loginAPI, signup as signupAPI } from "../api/authService";
 
-// Async thunk for login
 export const login = createAsyncThunk(
   "auth/login",
   async ({ identifier, password }, { rejectWithValue }) => {
     try {
       const res = await loginAPI(identifier, password);
       if (!res.success) throw new Error(res.message);
-      return res; // user + token
+      return res; 
     } catch (err) {
       return rejectWithValue(err.message);
     }

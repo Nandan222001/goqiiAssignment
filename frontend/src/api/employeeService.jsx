@@ -1,15 +1,10 @@
 import api from "./axios";
 
-export const getEmployees = async ({ page = 1, perPage = 10, search = "" }) => {
+export const getEmployees = async ({ page = 1, perPage = 10, search = "", sortBy = "", sortOrder = "", roleFilter = "" }) => {
   try {
-    const token = localStorage.getItem("token");
-    if (!token) return { success: false, message: "No token found" };
-
-    const res = await api.get(`employees.php`, {
-      params: { page, perPage, search },
-      headers: { Authorization: `Bearer ${token}` },
+    const res = await api.get("employees.php?action=getEmployees", {
+      params: { page, perPage, search, sortBy, sortOrder, roleFilter },
     });
-
     return res.data;
   } catch (error) {
     console.error(error);
@@ -19,12 +14,11 @@ export const getEmployees = async ({ page = 1, perPage = 10, search = "" }) => {
 
 export const createEmployee = async (employeeData) => {
   try {
-    const token = localStorage.getItem("token");
-    const res = await api.post("employee.php", employeeData, {
-      headers: { Authorization: `Bearer ${token}` },
-    });
-    return res.data;
+    const res = await api.post("employees.php?action=createEmployee", employeeData);
+    // console.log("added",res);
+    return res.user;
   } catch (err) {
     return { success: false, message: err.response?.data?.message || err.message };
   }
 };
+

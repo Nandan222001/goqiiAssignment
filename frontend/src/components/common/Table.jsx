@@ -1,13 +1,19 @@
-// src/components/common/Table.jsx
-import React from "react";
 
-function Table({ columns, data = [] }) {
+function Table({ columns, data = [], onSort, sortBy, sortOrder }) {
   return (
     <table className="table table-striped">
       <thead>
         <tr>
           {columns.map((col) => (
-            <th key={col.accessor}>{col.header}</th>
+            <th
+              key={col.accessor}
+              style={{ cursor: "pointer" }}
+              onClick={() => onSort(col.accessor)}
+            >
+              {col.header}{" "}
+              {sortBy === col.accessor &&
+                (sortOrder === "asc" ? "▲" : "▼")}
+            </th>
           ))}
         </tr>
       </thead>
@@ -33,4 +39,3 @@ function Table({ columns, data = [] }) {
 }
 
 export default Table;
-

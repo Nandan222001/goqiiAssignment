@@ -1,5 +1,6 @@
 <?php
 require_once __DIR__ . "/../models/Employee.php";
+require_once __DIR__ . "/../helpers/response.php";
 
 class EmployeeController {
 
@@ -9,21 +10,20 @@ class EmployeeController {
         $this->employeeModel = new Employee();
     }
 
-    public function getAll($page = 1, $perPage = 10, $search = '') {
+    public function getAll($page = 1, $perPage = 10, $search = '',$sortBy='',$sortOrder='',$role='') {
         $offset = ($page - 1) * $perPage;
 
-        // getAll already returns ['data'=>..., 'total'=>...]
-        $result = $this->employeeModel->getAll($perPage, $offset, $search);
+        $result = $this->employeeModel->getAll($perPage, $offset, $search,$sortBy,$sortOrder,$role);
 
         return [
             "success" => true,
             "message" => "Employees fetched successfully",
-            "data" => $result['data'],   // employees for this page
-            "total" => $result['total']  // total matching rows
+            "data" => $result['data'],   
+            "total" => $result['total'] 
         ];
     }
 
-    public function create($data) {
+    public function createEmployee($data) {
         if (!$data || !isset($data['name'], $data['email'], $data['role'])) {
             return [
                 "success" => false,
@@ -34,15 +34,10 @@ class EmployeeController {
         $created = $this->employeeModel->create($data);
 
         if ($created) {
-            return [
-                "success" => true,
-                "message" => "Employee created successfully"
-            ];
+            return response(true,"Employee created successfully",$created);
         } else {
-            return [
-                "success" => false,
-                "message" => "Failed to create employee"
-            ];
+            return response(false,"Failed to create employee");
         }
     }
+
 }

@@ -5,14 +5,39 @@ import Dashboard from "./pages/Dashboard";
 import Profile from "./pages/Profile";
 import Employees from "./pages/Employees";
 import PrivateRoute from "./components/PrivateRoute";
+import Setting from "./pages/Setting";
+import Logout from "./pages/Logout";
+import PublicRoute from './components/PublicRoute';
 
 function AppRoutes() {
   return (
     <Router>
       <Routes>
-        <Route path="/" element={<Login />} />
-        <Route path="/login" element={<Login />} />
-        <Route path="/signup" element={<Signup />} />
+        <Route
+          path="/"
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/login"
+          element={
+            <PublicRoute>
+              <Login />
+            </PublicRoute>
+          }
+        />
+        <Route
+          path="/signup"
+          element={
+            <PublicRoute>
+              <Signup />
+            </PublicRoute>
+          }
+        />
+        <Route path="/logout" element={<Logout />} />
         
         {/* Protected routes */}
         <Route
@@ -36,6 +61,14 @@ function AppRoutes() {
           element={
             <PrivateRoute>
               <Employees />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/settings"
+          element={
+            <PrivateRoute>
+              <Setting />
             </PrivateRoute>
           }
         />

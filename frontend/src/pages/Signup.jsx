@@ -46,7 +46,7 @@ function Signup() {
             <label>Password</label>
             <input type="password" className="form-control" value={password} onChange={(e) => setPassword(e.target.value)} required />
           </div>
-          <button className="btn btn-success w-100" disabled={loading}>
+          <button className="btn btn-primary w-100" disabled={loading}>
             {loading ? "Signing up..." : "Sign Up"}
           </button>
         </form>
