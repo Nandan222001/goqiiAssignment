@@ -1,5 +1,5 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getEmployees as fetchEmployeesAPI, createEmployee as createEmployeeAPI } from "../api/employeeService";
+import { getEmployees as fetchEmployeesAPI, createEmployee as createEmployeeAPI , updateEmployee as updateEmployeeAPI, deleteEmployee as deleteEmployeeAPI} from "../api/employeeService";
 
 // Async thunk to fetch employees
 export const fetchEmployees = createAsyncThunk(
@@ -29,6 +29,34 @@ export const addEmployee = createAsyncThunk(
   }
 );
 
+//Asunc Thunk for updating the employee
+export const updateEmployee = createAsyncThunk(
+  "employee/updateEmployee",
+  async (employeeData , {rejectWithValue}) => {
+    try {
+      const res = await updateEmployeeAPI(employeeData);
+      if (!res.success) throw new Error(res.message);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+)
+
+//Asunc Thunk for updating the employee
+export const deleteEmployee = createAsyncThunk(
+  "employee/deleteEmployee",
+  async (id , {rejectWithValue}) => {
+    try {
+      const res = await deleteEmployeeAPI(id);
+      if (!res.success) throw new Error(res.message);
+      return res.data;
+    } catch (err) {
+      return rejectWithValue(err.message);
+    }
+  }
+)
+
 const employeeSlice = createSlice({
   name: "employee",
   initialState: {
@@ -57,6 +85,7 @@ const employeeSlice = createSlice({
     setRoleFilter : (state,action) => {
       state.roleFilter = action.payload;
     },
+    setPerPage: (state, action) => { state.perPage = action.payload; },
   },
   extraReducers: (builder) => {
     builder
@@ -77,6 +106,7 @@ const employeeSlice = createSlice({
         state.loading = true;
         state.error = null;
       })
+      //add EmployeeWill Start from here
       .addCase(addEmployee.fulfilled, (state, action) => {
         state.list.unshift(action.payload); 
         state.total += 1;
@@ -85,9 +115,31 @@ const employeeSlice = createSlice({
       .addCase(addEmployee.rejected, (state, action) => {
         state.loading = false;
         state.error = action.payload;
+      })
+      // updateEmployee
+      .addCase(updateEmployee.pending, (state) => {
+        state.loading = true;
+        state.error = null;
+      })
+      .addCase(updateEmployee.fulfilled, (state, action) => {
+        state.loading = false;
+        const updated = action.payload;
+        state.list = state.list.map((emp) =>
+          emp.id === updated.id ? updated : emp
+        );
+      })
+      .addCase(updateEmployee.rejected, (state, action) => {
+        state.loading = false;
+        state.error = action.payload;
+      })
+      //deleteEmployee Cases
+      .addCase(deleteEmployee.fulfilled, (state, action) => {
+        state.list = state.list.filter(emp => emp.id !== action.payload);
+        state.total -= 1;
+        state.loading = false;
       });
   },
 });
 
-export const { setSearch, setCurrentPage, setSort, setRoleFilter} = employeeSlice.actions;
+export const { setSearch, setCurrentPage, setSort, setRoleFilter,setPerPage} = employeeSlice.actions;
 export default employeeSlice.reducer;

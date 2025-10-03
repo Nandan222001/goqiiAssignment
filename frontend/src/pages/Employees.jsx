@@ -7,6 +7,9 @@ import {
   setCurrentPage,
   setSort,
   setRoleFilter,
+  setPerPage,
+  updateEmployee,
+  deleteEmployee,
 } from "../context/employeeSlice";
 import Table from "../components/common/Table";
 import Pagination from "../components/common/Pagination";
@@ -23,6 +26,7 @@ const Employees = () => {
 
   const [showModal, setShowModal] = useState(false);
   const [form, setForm] = useState({ name: "", email: "", role: "" });
+  const [editMode, setEditMode] = useState(false);
 
   useEffect(() => {
     dispatch(fetchEmployees({ page: currentPage, perPage, search, sortBy, sortOrder, roleFilter }));
@@ -41,11 +45,17 @@ const Employees = () => {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
-    await dispatch(addEmployee(form));
-    setForm({ name: "", email: "", role: "" });
+    if (editMode) {
+      await dispatch(updateEmployee(form));
+    } else {
+      await dispatch(addEmployee(form));
+    }
+    setForm({ id: "", name: "", email: "", role: "" });
+    setEditMode(false);
     setShowModal(false);
     dispatch(fetchEmployees({ page: currentPage, perPage, search, sortBy, sortOrder, roleFilter }));
   };
+
 
   const handleSearchChange = (val) => {
     dispatch(setSearch(val));
@@ -65,6 +75,28 @@ const Employees = () => {
     dispatch(setRoleFilter(e.target.value));
     dispatch(setCurrentPage(1));
   }
+
+  const handlePerPageChange = (value) => {
+    dispatch(setCurrentPage(1));  
+    dispatch(setPerPage(value));
+  }
+
+  const { list: roles } = useSelector((state) => state.role);
+
+  const handleEdit = (employee) => {
+    const roleId = roles.find(r => r.name === employee.role)?.id || "";
+    // console.log(roleId);
+    setForm({...employee,role: roleId,});
+    setEditMode(true);
+    setShowModal(true); 
+  };
+
+  const handleDelete = async (id) => {
+    if (window.confirm("Are you sure you want to delete this employee?")) {
+      await dispatch(deleteEmployee(id));
+      dispatch(fetchEmployees({ page: currentPage, perPage, search, sortBy, sortOrder, roleFilter }));
+    }
+  };
 
   return (
     <Layout>
@@ -92,8 +124,10 @@ const Employees = () => {
             onSort={handleSort}
             sortBy={sortBy}
             sortOrder={sortOrder}
+            onEdit={handleEdit} 
+            onDelete={handleDelete}
           />
-          <Pagination currentPage={currentPage} totalPages={Math.ceil(total / perPage)} onPageChange={handlePageChange} />
+          <Pagination currentPage={currentPage} totalPages={Math.ceil(total / perPage)} onPageChange={handlePageChange} onPerPageChange={handlePerPageChange} />
         </>
       )}
 
@@ -110,8 +144,8 @@ const Employees = () => {
           <div className="mb-3">
             <label className="form-label">Role</label>
             <RoleFilter
-              value={form.role}               // bind to form state
-              onChange={(e) => setForm({ ...form, role: e.target.value })}  // update state
+              value={form.role}
+              onChange={(e) => setForm({ ...form, role: e.target.value })}
             />
           </div>
 

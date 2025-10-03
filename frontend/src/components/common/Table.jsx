@@ -1,5 +1,4 @@
-
-function Table({ columns, data = [], onSort, sortBy, sortOrder }) {
+function Table({ columns, data = [], onSort, sortBy, sortOrder, onEdit, onDelete }) {
   return (
     <table className="table table-striped">
       <thead>
@@ -10,11 +9,13 @@ function Table({ columns, data = [], onSort, sortBy, sortOrder }) {
               style={{ cursor: "pointer" }}
               onClick={() => onSort(col.accessor)}
             >
-              {col.header}{" "}
-              {sortBy === col.accessor &&
-                (sortOrder === "asc" ? "▲" : "▼")}
+              <span>{col.header}</span>
+              {sortBy === col.accessor && (
+                <span>{sortOrder === "asc" ? " ▲" : " ▼"}</span>
+              )}
             </th>
           ))}
+          <th>Actions</th>
         </tr>
       </thead>
       <tbody>
@@ -24,11 +25,25 @@ function Table({ columns, data = [], onSort, sortBy, sortOrder }) {
               {columns.map((col) => (
                 <td key={col.accessor}>{row[col.accessor]}</td>
               ))}
+              <td>
+                <button
+                  className="btn btn-sm btn-primary me-2"
+                  onClick={() => onEdit && onEdit(row)}
+                >
+                  Edit
+                </button>
+                <button
+                  className="btn btn-sm btn-danger"
+                  onClick={() => onDelete && onDelete(row.id)}
+                >
+                  Delete
+                </button>
+              </td>
             </tr>
           ))
         ) : (
           <tr>
-            <td colSpan={columns.length} className="text-center">
+            <td colSpan={columns.length + 1} className="text-center">
               No data found
             </td>
           </tr>

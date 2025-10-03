@@ -40,4 +40,38 @@ class EmployeeController {
         }
     }
 
+    public function updateEmployee($data) {
+        if (!$data || !isset($data['name'], $data['email'], $data['role'])) {
+            return [
+                "success" => false,
+                "message" => "Missing required fields"
+            ];
+        }
+
+        $updated = $this->employeeModel->update($data);
+
+        if ($updated) {
+            return response(true,"Employee created successfully",$updated);
+        } else {
+            return response(false,"Failed to create employee");
+        }
+    }
+
+    public function deleteEmployee($id) {
+        if (!$id) {
+            return [
+                "success" => false,
+                "message" => "Missing employee ID"
+            ];
+        }
+
+        $deleted = $this->employeeModel->delete($id);
+
+        if ($deleted) {
+            return response(true, "Employee deleted successfully");
+        } else {
+            return response(false, "Failed to delete employee");
+        }
+    }
+
 }

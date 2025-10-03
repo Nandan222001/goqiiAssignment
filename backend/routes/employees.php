@@ -40,7 +40,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if($action === "updateEmployee") {
-        $response = $employeeController->createEmployee($data);
+        $data = json_decode(file_get_contents("php://input"), true);
+        $response = $employeeController->updateEmployee($data);
+        echo json_encode($response);
+        exit;
+    }
+
+    if($action === "deleteEmployee") {
+        $id = json_decode(file_get_contents("php://input"), true);
+        $response = $employeeController->deleteEmployee($id);
         echo json_encode($response);
         exit;
     }

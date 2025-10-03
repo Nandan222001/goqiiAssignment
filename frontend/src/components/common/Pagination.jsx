@@ -1,14 +1,28 @@
-// src/components/common/Pagination.jsx
 import React from "react";
 
-function Pagination({ currentPage, totalPages, onPageChange }) {
+function Pagination({ currentPage, totalPages, onPageChange, perPage, onPerPageChange }) {
   if (totalPages <= 1) return null;
 
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
   return (
-    <>
-      <ul className="pagination justify-content-end">
+    <div className="d-flex justify-content-between align-items-center">
+      <div className="me-3">
+        <select
+          className="form-select"
+          style={{ width: "120px" }}
+          value={perPage}
+          onChange={(e) => onPerPageChange(Number(e.target.value))}
+        >
+          <option value={5}>5 / page</option>
+          <option value={10}>10 / page</option>
+          <option value={20}>20 / page</option>
+          <option value={50}>50 / page</option>
+        </select>
+      </div>
+
+      {/* Pagination */}
+      <ul className="pagination justify-content-end mb-0">
         <li className={`page-item ${currentPage === 1 ? "disabled" : ""}`}>
           <button className="page-link" onClick={() => onPageChange(currentPage - 1)}>
             Previous
@@ -27,7 +41,7 @@ function Pagination({ currentPage, totalPages, onPageChange }) {
           </button>
         </li>
       </ul>
-    </>
+    </div>
   );
 }
 
