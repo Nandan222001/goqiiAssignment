@@ -8,6 +8,7 @@ import PrivateRoute from "./components/PrivateRoute";
 import Setting from "./pages/Setting";
 import Logout from "./pages/Logout";
 import PublicRoute from './components/PublicRoute';
+import { Roles } from "./pages/Roles";
 
 function AppRoutes() {
   return (
@@ -53,6 +54,14 @@ function AppRoutes() {
           element={
             <PrivateRoute>
               <Profile />
+            </PrivateRoute>
+          }
+        />
+        <Route
+          path="/roles"
+          element={
+            <PrivateRoute>
+              <Roles />
             </PrivateRoute>
           }
         />

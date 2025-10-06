@@ -1,7 +1,7 @@
 import React from "react";
 
 function Pagination({ currentPage, totalPages, onPageChange, perPage, onPerPageChange }) {
-  if (totalPages <= 1) return null;
+  // if (totalPages <= 1) return null;
 
   const pages = Array.from({ length: totalPages }, (_, i) => i + 1);
 
@@ -14,6 +14,7 @@ function Pagination({ currentPage, totalPages, onPageChange, perPage, onPerPageC
           value={perPage}
           onChange={(e) => onPerPageChange(Number(e.target.value))}
         >
+          <option>Select</option>
           <option value={5}>5 / page</option>
           <option value={10}>10 / page</option>
           <option value={20}>20 / page</option>

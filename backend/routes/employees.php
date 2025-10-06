@@ -5,9 +5,12 @@ header("Access-Control-Allow-Methods: GET, POST, OPTIONS");
 header("Access-Control-Allow-Headers: Content-Type, Authorization");
 
 require_once __DIR__ . "/../helpers/auth.php";
+require_once __DIR__ . "/../helpers/rateLimiter.php";
 require_once __DIR__ . "/../controllers/EmployeeController.php";
 
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') exit();
+
+rateLimit("employee_api", 60, 60);
 
 $user = requireAuth();
 $employeeController = new EmployeeController();

@@ -7,7 +7,7 @@ function Sidebar({ isOpen, toggleSidebar }) {
   const links = [
     { to: "/dashboard", label: "📊 Dashboard" },
     { to: "/employees", label: "📈 Employees" },
-    { to: "/reports", label: "📄 Reports" },
+    { to: "/roles", label: "📄 Roles" },
     { to: "/settings", label: "⚙️ Settings" },
     { to: "/profile", label: "👥 Profile" },
     { to: "/help", label: "❓ Help" },
