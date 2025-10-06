@@ -1,17 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState,useEffect } from 'react';
+
 import Layout from "../layout/Layout";
 import DataBarChart from "../components/charts/DataBarChart";
+import CommonChart from "../components/charts/CommonChart";
+import AgePieChart  from "../components/charts/AgePieChart";
 import Cards from '../components/common/Cards';
-
-const initialGenderData = [
-  { month: 'Jan', Male: 4200, Female: 3500 },
-  { month: 'Feb', Male: 3500, Female: 4800 },
-  { month: 'Mar', Male: 2500, Female: 6100 },
-  { month: 'Apr', Male: 3800, Female: 4000 },
-  { month: 'May', Male: 2200, Female: 5100 },
-  { month: 'Jun', Male: 3100, Female: 4500 },
-  { month: 'Jul', Male: 4500, Female: 5800 },
-];
+import { useDispatch, useSelector } from "react-redux";
+import { fetchDashboardData } from "../context/dashboardSlice";
 
 const genderBarConfig = [
   { key: 'Male', name: 'Male Users', fill: '#3b82f6' },
@@ -20,58 +15,107 @@ const genderBarConfig = [
 
 
 function Dashboard() {
+  const dispatch = useDispatch();
+  const { summary, loading, error } = useSelector((state) => state.dashboard);
+  const [genderData, setGenderData] = useState([]);
+  const [ageData, setAgeData] = useState([]);
 
-    const [genderData, setGenderData] = useState(initialGenderData);
+  useEffect(() => {
+    dispatch(fetchDashboardData());
+  }, [dispatch]);
 
-    const updateGenderData = () => {
-        const newData = initialGenderData.map(item => ({
-            ...item,
-            Male: Math.floor(item.Male * (0.9 + Math.random() * 0.2)),
-            Female: Math.floor(item.Female * (0.9 + Math.random() * 0.2)),
-        }));
-        setGenderData(newData);
-    };
+  useEffect(() => {
+    if (summary?.gender_data) {
+      setGenderData(summary.gender_data);
+    }
+    if (summary?.age_data) {
+      setAgeData(summary.age_data);
+    }
+  }, [summary]);
+
+const genderCategories = genderData.map(item => item.month);
+
+// Transform age data for pie chart
+const ageSeries = ageData.map(item => ({ name: item.age_group, y: item.count }));
+console.log("ageSeries");
+console.log(ageSeries);
+  if (loading) {
+      return (
+          <div className="position-fixed top-0 start-0 w-100 h-100 d-flex flex-column justify-content-center align-items-center" 
+                style={{ backgroundColor: 'rgba(0,0,0,0.3)', backdropFilter: 'blur(4px)', zIndex: 1050 }}>
+              
+              <div className="spinner-border text-primary" role="status" style={{ width: '3rem', height: '3rem' }}>
+                  <span className="visually-hidden">Loading...</span>
+              </div>
+              <p className="text-white mt-3">Loading dashboard...</p>
+          </div>
+      );
+  }
+  if (error) return <p>Error: {error}</p>;
+  if (!summary) return <p>No data available</p>;
 
   return (
     <Layout>
-      <div className="container-fluid"> 
+      <div className="container-fluid">
         <h2 className="mb-4">Dashboard</h2>
 
-        <div className="row g-3 mb-4"> 
-          <Cards value="1,234" name="Total Users" color="primary" />
+        <div className="row g-3 mb-4">
+          <Cards value={summary.total_users} name="Total Users" color="primary" />
           <Cards value="567" name="Active Sessions" color="success" />
           <Cards value="89" name="Pending Tasks" color="warning" />
           <Cards value="12" name="Alerts" color="danger" />
         </div>
-        
+
         <div className="row g-3 mb-4">
           <h2 className="mb-0">Charts</h2>
         </div>
 
-        <div className="row g-3 mb-4"> 
-            <div className="col-lg-6"> 
-              <DataBarChart 
-                title="Monthly User Signups by Gender"
-                data={genderData}
-                barSeries={genderBarConfig}
-                updateFunction={updateGenderData}
+        <div className="row g-3 mb-4">
+          <div className="col-lg-6">
+            <DataBarChart 
+              title="Monthly User Signups by Gender"
+              data={genderData}
+              barSeries={genderBarConfig}
+              
+            />
+          </div>
+          <div className="col-lg-6">
+            <AgePieChart 
+                title="Age Distribution"
+                data={ageData}
               />
-            </div>
-             <div className="col-lg-6"> 
-                <div className="card shadow-sm h-100 bg-light-subtle d-flex align-items-center justify-content-center" style={{ height: '384px' }}>
-                    <div className="card-body text-secondary fw-medium">
-                        Other Chart Placeholder (col-lg-6)
-                    </div>
-                </div>
-            </div>
+          </div>
+          <div className="col-lg-6">
+            
+          <CommonChart
+            chartType="bar"
+            titleText="Monthly User Signups by Gender"
+            seriesData={genderData.map(item => ({
+              name: item.month,
+              y: item.Male + item.Female,
+            }))}
+            categories={genderCategories}
+          />
+        </div>
+          <div className="col-lg-6">
+            <CommonChart
+              chartType="bar"
+              titleText="Age Distribution"
+              seriesData={ageData.map(item => ({
+                name: item.age_group,
+                y: item.count
+              }))}
+            />
+          </div>
+
         </div>
 
-        <div className="card shadow-sm"> 
+        <div className="card shadow-sm">
           <div className="card-header bg-white">
             <h5 className="mb-0">Recent Activity</h5>
           </div>
-          <div className="card-body p-0"> 
-            <div className="list-group list-group-flush"> 
+          <div className="card-body p-0">
+            <div className="list-group list-group-flush">
               <div className="list-group-item">
                 <div className="d-flex w-100 justify-content-between">
                   <h6 className="mb-1">New user registered</h6>
@@ -96,9 +140,11 @@ function Dashboard() {
             </div>
           </div>
         </div>
+
       </div>
     </Layout>
   );
 }
+
 
 export default Dashboard;

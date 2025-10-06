@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
-import { getRoles } from "../api/roleService"; // make sure path is correct
+import { getRoles } from "../api/roleService"; 
 
-// ✅ Fetch roles with params (pagination, search, sorting)
 export const fetchRoles = createAsyncThunk(
   "roles/fetchRoles",
   async ({ page, perPage, search, sortBy, sortOrder }, { rejectWithValue }) => {

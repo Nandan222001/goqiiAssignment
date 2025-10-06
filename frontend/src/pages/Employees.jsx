@@ -102,8 +102,6 @@ const Employees = () => {
 	};
 
 	const handleDelete = async (id) => {
-		// IMPORTANT: Replaced window.confirm() with a console log as per environment rules.
-		// You should implement a custom modal for confirmation in your actual app.
         console.warn("Delete initiated. Use a custom modal for confirmation."); 
 		await dispatch(deleteEmployee(id));
 		dispatch(fetchEmployees({ page: currentPage, perPage, search, sortBy, sortOrder, roleFilter }));
@@ -161,7 +159,6 @@ const Employees = () => {
                             <option value="">Select Gender</option>
                             <option value="Male">Male</option>
                             <option value="Female">Female</option>
-                            <option value="Other">Other</option>
                         </select>
                     </div>
 

@@ -7,7 +7,6 @@ export const getEmployees = async ({ page = 1, perPage = 10, search = "", sortBy
     });
     return res.data;
   } catch (error) {
-    console.error(error);
     return { success: false, message: error.response?.data?.message || error.message };
   }
 };
@@ -24,7 +23,6 @@ export const createEmployee = async (employeeData) => {
 
 export const updateEmployee = async (employeeData) => {
   try {
-    console.warn(employeeData);
     const res = await api.post("employees.php?action=updateEmployee", employeeData);
     return res.user;
   } catch (err) {
@@ -33,7 +31,6 @@ export const updateEmployee = async (employeeData) => {
 }
 export const deleteEmployee  = async (id) => {
   try {
-    console.warn(id);
     const res = await api.post("employees.php?action=deleteEmployee", id);
     return res.user;
   } catch (err) {
