@@ -5,9 +5,13 @@ import { fetchRoles } from "../../context/roleSlice";
 const RoleFilter = ({ value, onChange }) => {
   const dispatch = useDispatch();
   const { list: roles, loading } = useSelector((state) => state.role);
+
   useEffect(() => {
-    dispatch(fetchRoles());
-  }, [dispatch]);
+    console.error("------------",roles.length);
+    if (roles.length === 0) {
+      dispatch(fetchRoles());
+    }
+  }, [dispatch, roles.length]);
 
   return (
     <select

@@ -11,6 +11,7 @@ import {
 	updateEmployee,
 	deleteEmployee,
 } from "../context/employeeSlice";
+import { fetchRoles } from "../context/roleSlice";
 import Table from "../components/common/Table";
 import Pagination from "../components/common/Pagination";
 import Button from "../components/common/Button";

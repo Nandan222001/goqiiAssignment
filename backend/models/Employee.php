@@ -1,5 +1,12 @@
 <?php
-require_once __DIR__ . "/../config/database.php";
+namespace App\Models;
+
+require_once __DIR__ . '/../config/Database.php';
+
+use App\Config\Database;
+use PDO;
+use PDOException;
+use Exception;
 
 class Employee {
     private $conn;

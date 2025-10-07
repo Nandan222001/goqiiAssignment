@@ -12,7 +12,8 @@ export const fetchRoles = createAsyncThunk(
         sortBy,
         sortOrder,
       });
-      return response; // should return { data, total }
+      console.log("Res :- ".res)
+      return response; 
     } catch (error) {
       return rejectWithValue(error.message);
     }
@@ -56,7 +57,7 @@ const roleSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchRoles.fulfilled, (state, action) => {
-        console.log("Nanan Slice Test",action.payload);
+        // console.log("Nanan Slice Test",action.payload);
         state.list = action.payload || [];
         state.total = action.payload.total || 0;
         state.loading = false;

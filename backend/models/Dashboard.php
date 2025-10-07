@@ -1,33 +1,38 @@
 <?php
-require_once __DIR__ . "/../config/database.php";
+namespace App\Models;
+
+use App\Config\Database;
+use PDO;
+use PDOException;
+use Exception;
 
 class Dashboard {
-    private $conn;
-    private $table = "employees";
+    private PDO $conn;
+    private string $table = "employees";
 
     public function __construct() {
         try {
             $db = new Database();
             $this->conn = $db->getConnection();
-        } catch (PDOException $e) {
+        } catch (Exception $e) {
             error_log("Database connection failed: " . $e->getMessage());
             throw new Exception("Database connection error");
         }
     }
 
-    public function getTotalUsers() {
+    public function getTotalUsers(): int {
         try {
             $query = "SELECT COUNT(*) as total_users FROM {$this->table}";
             $stmt = $this->conn->prepare($query);
             $stmt->execute();
-            return $stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
+            return (int)$stmt->fetch(PDO::FETCH_ASSOC)['total_users'];
         } catch (PDOException $e) {
             error_log("getTotalUsers failed: " . $e->getMessage());
             return 0;
         }
     }
 
-    public function getGenderData($year = null) {
+    public function getGenderData(?int $year = null): array {
         try {
             if ($year) {
                 $query = "
@@ -79,7 +84,7 @@ class Dashboard {
         }
     }
 
-    public function getAgeData() {
+    public function getAgeData(): array {
         try {
             $query = "
                 SELECT

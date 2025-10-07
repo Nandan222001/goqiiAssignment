@@ -1,7 +1,6 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import { getEmployees as fetchEmployeesAPI, createEmployee as createEmployeeAPI , updateEmployee as updateEmployeeAPI, deleteEmployee as deleteEmployeeAPI} from "../api/employeeService";
 
-// Async thunk to fetch employees
 export const fetchEmployees = createAsyncThunk(
   "employee/fetchEmployees",
   async ({ page, perPage, search, sortBy, sortOrder, roleFilter}, { rejectWithValue }) => {
@@ -94,7 +93,7 @@ const employeeSlice = createSlice({
         state.error = null;
       })
       .addCase(fetchEmployees.fulfilled, (state, action) => {
-        state.list = action.payload.data;
+        state.list = action.payload.user.employees;
         state.total = action.payload.total;
         state.loading = false;
       })

@@ -1,77 +1,95 @@
 <?php
-require_once __DIR__ . "/../models/Employee.php";
+namespace App\Controllers;
+
+require_once __DIR__ . '/../vendor/autoload.php';
+use App\Models\Employee;
+use Dotenv\Dotenv;
 require_once __DIR__ . "/../helpers/response.php";
 
-class EmployeeController {
-
+class EmployeeController
+{
     private $employeeModel;
 
-    public function __construct() {
+    public function __construct()
+    {
+        $dotenv = Dotenv::createImmutable(__DIR__ . '/../');
+        $dotenv->safeLoad();
         $this->employeeModel = new Employee();
     }
 
-    public function getAll($page = 1, $perPage = 10, $search = '',$sortBy='',$sortOrder='',$role='') {
-        $offset = ($page - 1) * $perPage;
+    public function getAll($page = 1, $perPage = 10, $search = '', $sortBy = '', $sortOrder = '', $role = '')
+    {
+        try {
+            $offset = ($page - 1) * $perPage;
+            $result = $this->employeeModel->getAll($perPage, $offset, $search, $sortBy, $sortOrder, $role);
 
-        $result = $this->employeeModel->getAll($perPage, $offset, $search,$sortBy,$sortOrder,$role);
+            return response(true, "Employees fetched successfully", [
+                "employees" => $result['data'],
+                "total" => $result['total']
+            ]);
 
-        return [
-            "success" => true,
-            "message" => "Employees fetched successfully",
-            "data" => $result['data'],   
-            "total" => $result['total'] 
-        ];
-    }
-
-    public function createEmployee($data) {
-        if (!$data || !isset($data['name'], $data['email'], $data['role'])) {
-            return [
-                "success" => false,
-                "message" => "Missing required fields"
-            ];
-        }
-
-        $created = $this->employeeModel->create($data);
-
-        if ($created) {
-            return response(true,"Employee created successfully",$created);
-        } else {
-            return response(false,"Failed to create employee");
+        } catch (\Exception $e) {
+            return response(false, "Failed to fetch employees: " . $e->getMessage());
         }
     }
 
-    public function updateEmployee($data) {
-        if (!$data || !isset($data['name'], $data['email'], $data['role'])) {
-            return [
-                "success" => false,
-                "message" => "Missing required fields"
-            ];
-        }
+    public function createEmployee($data)
+    {
+        try {
+            if (!$data || !isset($data['name'], $data['email'], $data['role'])) {
+                throw new \Exception("Missing required fields: name, email, or role");
+            }
 
-        $updated = $this->employeeModel->update($data);
+            $created = $this->employeeModel->create($data);
 
-        if ($updated) {
-            return response(true,"Employee created successfully",$updated);
-        } else {
-            return response(false,"Failed to create employee");
-        }
-    }
+            if ($created) {
+                return response(true, "Employee created successfully", $created);
+            }
 
-    public function deleteEmployee($id) {
-        if (!$id) {
-            return [
-                "success" => false,
-                "message" => "Missing employee ID"
-            ];
-        }
+            throw new \Exception("Failed to create employee");
 
-        $deleted = $this->employeeModel->delete($id);
-
-        if ($deleted) {
-            return response(true, "Employee deleted successfully");
-        } else {
-            return response(false, "Failed to delete employee");
+        } catch (\Exception $e) {
+            return response(false, $e->getMessage());
         }
     }
 
+    public function updateEmployee($data)
+    {
+        try {
+            if (!$data || !isset($data['id'], $data['name'], $data['email'], $data['role'])) {
+                throw new \Exception("Missing required fields: id, name, email, or role");
+            }
+
+            $updated = $this->employeeModel->update($data);
+
+            if ($updated) {
+                return response(true, "Employee updated successfully", $updated);
+            }
+
+            throw new \Exception("Failed to update employee");
+
+        } catch (\Exception $e) {
+            return response(false, $e->getMessage());
+        }
+    }
+
+    public function deleteEmployee($id)
+    {
+        try {
+            if (!$id) {
+                throw new \Exception("Missing employee ID");
+            }
+
+            $deleted = $this->employeeModel->delete($id);
+
+            if ($deleted) {
+                return response(true, "Employee deleted successfully");
+            }
+
+            throw new \Exception("Failed to delete employee");
+
+        } catch (\Exception $e) {
+            return response(false, $e->getMessage());
+        }
+    }
 }

@@ -1,38 +1,44 @@
 <?php
-function rateLimit($key, $maxRequests = 60, $timeWindow = 60) {
-    $rateLimitDir = __DIR__ . '/../storage/ratelimit/'; 
+namespace App\Helpers;
 
-    if (!is_dir($rateLimitDir)) {
-        mkdir($rateLimitDir, 0777, true);
-    }
+class RateLimiter
+{
+    public static function limit(string $key, int $maxRequests = 60, int $timeWindow = 60): void
+    {
+        $rateLimitDir = __DIR__ . '/../storage/ratelimit/';
 
-    $file = $rateLimitDir . "ratelimit_" . md5($key) . ".json";
+        if (!is_dir($rateLimitDir)) {
+            mkdir($rateLimitDir, 0777, true);
+        }
 
-    $currentTime = time();
-    $data = [
-        "requests" => 0,
-        "start_time" => $currentTime
-    ];
+        $file = $rateLimitDir . "ratelimit_" . md5($key) . ".json";
 
-    if (file_exists($file)) {
-        $data = json_decode(file_get_contents($file), true) ?? $data;
-    }
+        $currentTime = time();
+        $data = [
+            "requests" => 0,
+            "start_time" => $currentTime
+        ];
 
-    if ($currentTime - $data["start_time"] > $timeWindow) {
-        $data["requests"] = 0;
-        $data["start_time"] = $currentTime;
-    }
+        if (file_exists($file)) {
+            $data = json_decode(file_get_contents($file), true) ?? $data;
+        }
 
-    $data["requests"]++;
+        if ($currentTime - $data["start_time"] > $timeWindow) {
+            $data["requests"] = 0;
+            $data["start_time"] = $currentTime;
+        }
 
-    file_put_contents($file, json_encode($data));
+        $data["requests"]++;
 
-    if ($data["requests"] > $maxRequests) {
-        http_response_code(429);
-        echo json_encode([
-            "success" => false,
-            "message" => "Rate limit exceeded. Please wait before trying again."
-        ]);
-        exit();
+        file_put_contents($file, json_encode($data));
+
+        if ($data["requests"] > $maxRequests) {
+            http_response_code(429);
+            echo json_encode([
+                "success" => false,
+                "message" => "Rate limit exceeded. Please wait before trying again."
+            ]);
+            exit();
+        }
     }
 }
