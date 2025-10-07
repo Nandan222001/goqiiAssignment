@@ -1,4 +1,3 @@
-import React from "react";
 import { Link, useLocation } from "react-router-dom";
 
 function Sidebar({ isOpen, toggleSidebar }) {
@@ -10,7 +9,7 @@ function Sidebar({ isOpen, toggleSidebar }) {
     { to: "/roles", label: "📄 Roles" },
     { to: "/settings", label: "⚙️ Settings" },
     { to: "/profile", label: "👥 Profile" },
-    { to: "/help", label: "❓ Help" },
+    { to: "/reports", label: "❓ Reports" },
     { to: "/logout", label: "🚪 Logout" }, 
   ];
 

@@ -18,7 +18,6 @@ use App\Controllers\RoleController;
 use App\Helpers\RateLimiter;
 
 try {
-    // Apply rate limiting
     RateLimiter::limit("roles_api", 60, 60);
 
     // Authenticate user globally
