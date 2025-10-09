@@ -6,6 +6,7 @@ import roleReducer  from "./context/roleSlice";
 import dashboardReducer  from "./context/dashboardSlice";
 import reportReducer  from "./context/reportSlice";
 import divisionReducer  from "./context/divisionSlice";
+import technologyReducer  from "./context/technologySlice";
 
 export const store = configureStore({
   reducer: {
@@ -16,5 +17,6 @@ export const store = configureStore({
     dashboard : dashboardReducer,
     report : reportReducer,
     divisions : divisionReducer,
+    technology : technologyReducer,
   },
 });

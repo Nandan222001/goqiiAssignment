@@ -1,3 +1,5 @@
+import React from 'react';
+
 function Table({ columns, data = [], onSort, sortBy, sortOrder, onEdit, onDelete }) {
   return (
     <table className="table table-striped">
@@ -53,4 +55,4 @@ function Table({ columns, data = [], onSort, sortBy, sortOrder, onEdit, onDelete
   );
 }
 
-export default Table;
+export default React.memo(Table);

@@ -11,14 +11,14 @@ import {
 	updateEmployee,
 	deleteEmployee,
 } from "../context/employeeSlice";
-import { fetchRoles } from "../context/roleSlice";
+// import { fetchRoles } from "../context/roleSlice";
 import Table from "../components/common/Table";
 import Pagination from "../components/common/Pagination";
 import Button from "../components/common/Button";
 import Modal from "../components/common/Modal";
 import Layout from "../layout/Layout";
 import FilterSearch from "../components/common/FilterSearch";
-import RoleFilter from "../components/common/RoleFilter";
+import Filter from "../components/common/Filter";
 
 const Employees = () => {
 	const dispatch = useDispatch();
@@ -118,7 +118,7 @@ const Employees = () => {
 			<div className="d-flex justify-content-end mb-3">
 				<FilterSearch value={search} onChange={handleSearchChange} />
 				<div className="mb-3 d-flex justify-content-end ">
-					<RoleFilter value={roleFilter} onChange={handleRoleFilter} />
+					<Filter value={roleFilter} onChange={handleRoleFilter} />
 				</div>
 			</div>
 			
@@ -180,7 +180,7 @@ const Employees = () => {
 
 					<div className="mb-3">
 						<label className="form-label">Role</label>
-						<RoleFilter
+						<Filter
 							value={form.role}
 							onChange={(e) => setForm({ ...form, role: e.target.value })}
 						/>

@@ -2,7 +2,7 @@ import React, { useEffect } from "react";
 import { useSelector, useDispatch } from "react-redux";
 import { fetchRoles } from "../../context/roleSlice";
 
-const RoleFilter = ({ value, onChange }) => {
+const Filter = ({ value, onChange }) => {
   const dispatch = useDispatch();
   const { list: roles, loading } = useSelector((state) => state.role);
 
@@ -30,4 +30,4 @@ const RoleFilter = ({ value, onChange }) => {
   );
 };
 
-export default RoleFilter;
+export default Filter;
